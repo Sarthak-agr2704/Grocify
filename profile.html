@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Profile | Fresh Mart</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="profile-container">
+        <h2>Your Profile</h2>
+        <div class="user-details" id="user-details"></div>
+
+        <h3>Order History</h3>
+        <div id="orders-list"></div>
+
+        <button id="logout-btn">Log Out</button>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Get current logged-in user
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        const userDetails = document.getElementById("user-details");
+        const ordersList = document.getElementById("orders-list");
+        const logoutBtn = document.getElementById("logout-btn");
+
+        if(!currentUser){
+            alert("Please log in first!");
+            window.location.href = "login.html";
+        } else 
+        {
+            // Show user details
+            userDetails.innerHTML = `
+                <p><strong>Name:</strong> ${currentUser.name}</p>
+                <p><strong>Email:</strong> ${currentUser.email}</p>
+            `;
+
+            // Show order history
+            if(!currentUser.orders || currentUser.orders.length === 0){
+                ordersList.innerHTML = "<p>No past orders found.</p>";
+            } else {
+                currentUser.orders.slice().reverse().forEach((order, index) => {
+                const div = document.createElement("div");
+                div.className = "order-card";
+
+                div.innerHTML = `
+                <!-- Basic info (clickable) -->
+                <div class="order-summary" onclick="toggleOrderDetails(${index})">
+    <strong>${order.date}</strong> |
+    <strong>Total:</strong> $${order.total} |
+    <strong>${order.delivery}</strong>
+    <span class="toggle-icon" id="icon-${index}">▼</span>
+    <strong>Status:</strong> ${order.status || "Placed"}
+
+</div>
+
+
+                <!-- Hidden detailed invoice -->
+                <div class="order-details" id="details-${index}" style="display:none;">
+                <table class="order-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price ($)</th>
+                        <th>Quantity</th>
+                        <th>Subtotal ($)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${order.items.map(item => `
+                        <tr>
+                            <td>${item.product}</td>
+                            <td>${item.price}</td>
+                            <td>${item.quantity}</td>
+                            <td>${(item.price * item.quantity).toFixed(2)}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+                </table>
+                <p><strong>Original Amount:</strong> $${order.subtotal ? order.subtotal : order.total}</p>
+                <p><strong>Discount Applied:</strong> $${order.discount ? order.discount : 0}</p>
+                <p><strong>Final Total:</strong> $${order.total}</strong></p>
+                <p><strong>Coupon Applied:</strong> ${order.coupon ? order.coupon : "None"}</p>
+                <p><strong>Delivery Method:</strong> ${order.delivery}</p>
+                <p><strong>Order Status:</strong> ${order.status}</p>
+
+
+                </div>
+                `;
+
+                ordersList.appendChild(div);
+            });
+
+            }
+        }
+
+        // Logout button
+        logoutBtn.addEventListener("click", () => {
+            localStorage.removeItem("currentUser");
+            alert("Logged out successfully!");
+            window.location.href = "login.html";
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment | Fresh Mart</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h2 class="pay-title">Choose Payment Method</h2>
+
+<div class="payment-box">
+    <label>
+        <input type="radio" name="pay" value="Cash on Delivery" checked>
+        Cash on Delivery
+    </label>
+
+    <label>
+        <input type="radio" name="pay" value="UPI">
+        UPI
+    </label>
+
+    <label>
+        <input type="radio" name="pay" value="Card">
+        Credit / Debit Card
+    </label>
+
+    <button onclick="confirmPayment()">Confirm Payment</button>
+</div>
+
+<script>
+function confirmPayment(){
+    let selectedPay = document.querySelector('input[name="pay"]:checked').value;
+    let user = JSON.parse(localStorage.getItem("currentUser"));
+
+    if(!user || !user.orders || user.orders.length === 0){
+        alert("No order found!");
+        return;
+    }
+
+    user.orders[user.orders.length - 1].status = "Paid";
+    user.orders[user.orders.length - 1].paymentMethod = selectedPay;
+
+    localStorage.setItem("currentUser", JSON.stringify(user));
+
+    alert("Payment successful via " + selectedPay + "!");
+    window.location.href = "profile.html";
+}
+</script>
+
+</body>
+</html>
